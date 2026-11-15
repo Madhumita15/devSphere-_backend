@@ -1,0 +1,77 @@
+
+{
+  "definition": {
+    "openapi": "3.0.0",
+    "info": {
+      "title": "DevSphere+ API",
+      "version": "1.0.0",
+      "description": "API documentation for devSphere+",
+      "contact": {
+        "name": "Madhumita Das"
+      }
+    },
+    "servers": [
+      {
+        "url": "http://localhost:3007",
+        "description": "Development server"
+      },
+      {
+        "url": "https://your-production-domain.com",
+        "description": "Production server"
+      }
+    ],
+    "tags": [
+      {
+        "name": "organization_admin",
+        "description": "organization_admin APIs"
+      },
+       {
+        "name": "organization_owner",
+        "description": "organization_owner APIs"
+      },
+      {
+        "name": "organization",
+        "description": "organization management APIs"
+      },
+      {
+        "name": "Authentication",
+        "description": "Login and authentication APIs"
+      },
+      {
+        "name": "Authenticated User",
+        "description": "Accessible by all authenticated users"
+      },
+      {
+        "name": "Organization Membership",
+        "description": "Organization members API"
+      },
+      {
+        "name": "Organization Invitation",
+        "description": "Organization invitation API"
+      }
+    ],
+    "components": {
+      "securitySchemes": {
+        "AccessTokenAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Enter your JWT access token"
+        },
+        "RefreshTokenAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Enter your JWT refresh token"
+        },
+        "ApiKeyAuth": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-api-key",
+          "description": "API key authentication"
+        }
+      }
+    }
+  },
+  "apis": ["./src/router/*.js"]
+}
