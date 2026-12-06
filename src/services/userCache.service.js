@@ -6,6 +6,7 @@ const getUserCache = async (userId) => {
 };
 
 const setUserCache = async (user) => {
+  console.log("userdetails", user)
   const key = `user-profile-${user._id}`;
   return await setCache({ key: key, data: user });
 };

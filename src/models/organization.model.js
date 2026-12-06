@@ -24,6 +24,12 @@ const organizationSchema = new Schema(
     logo_public_id: {
         type: String,
         default: null
+    },
+    status:{
+      type: String,
+      status: ["active", "inActive"],
+      default: "active"
+      
     }
   },
   {

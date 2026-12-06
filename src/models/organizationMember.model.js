@@ -27,7 +27,7 @@ const organizationMemberSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["active", "inActive", "suspended"],
+      enum: ["active", "inActive"],
       default: "active",
     },
   },
@@ -40,6 +40,29 @@ organizationMemberSchema.index(
   { organizationId: 1, userId: 1 },
   { unique: true },
 );
+
+organizationMemberSchema.index(
+  {organizationId: 1},
+  {
+    unique: true,
+    partialFilterExpression: {
+      role: "organization-owner",
+      status: "active"
+    }
+  }
+)
+
+
+organizationMemberSchema.index(
+  {organizationId: 1},
+  {
+    unique: true,
+    partialFilterExpression: {
+      role: "organization-admin",
+      status: "active"
+    }
+  }
+)
 
 const organizationMemberModel = mongoose.model(
   "organizationMember",

@@ -4,7 +4,7 @@ const router = require('./router/index')
 const cors = require('cors')
 const helmet = require('helmet')
 const morgan = require('morgan')
-const limiter = require('./utils/rateLimiter')
+const {RateLimiter} = require('./utils/rateLimiter')
 const errorHandelere = require('./middleware/errorHandelere.middleware')
 const swaggerJsDoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
@@ -15,6 +15,7 @@ const swaggerDocument = swaggerJsDoc(swaggerOptions)
 const allowedOrigins = [
   process.env.HOST_FRONTEND_URL,
   process.env.LOCAL_FRONTEND_URL,
+  "http://localhost:3007"
 ].filter(Boolean);
 app.use(
   cors({
@@ -35,7 +36,7 @@ app.use(
 );
 
 app.use(morgan("dev"));
-app.use(limiter)
+app.use(RateLimiter)
 
 
 app.use(express.json())

@@ -7,7 +7,7 @@ const getInvitationPendingCache = async (email) => {
 };
 
 const setInvitationPendingCache = async ({email, data}) => {
-    const key = `invitations:pending:${email}`
+  const key = `invitations:pending:${email}`
   return await setCache({ key: key, data: data });
 };
 
@@ -18,4 +18,24 @@ const clearInvitationPendingCache = async(email)=>{
 
 }
 
-module.exports = { getInvitationPendingCache, setInvitationPendingCache, clearInvitationPendingCache};
+
+const getAllInvitationCache = async (organizationId) => {
+  const key = `invitations:all-${organizationId}`
+  return await getCache(key);
+};
+
+const setAllInvitationCache = async ({data, organizationId}) => {
+  const key = `invitations:all-${organizationId}`
+  return await setCache({ key: key, data: data });
+};
+
+const clearAllInvitationCache = async(organizationId)=>{
+  const key = `invitations:all-${organizationId}`
+    return await delCache(key)
+
+
+}
+
+
+
+module.exports = { getInvitationPendingCache, setInvitationPendingCache, clearInvitationPendingCache, getAllInvitationCache, setAllInvitationCache, clearAllInvitationCache};

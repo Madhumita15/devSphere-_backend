@@ -16,9 +16,8 @@ const uploadMiddleware = (req, res, next) => {
         message: err.message,
       });
     }
+    next();
   });
-
-  next();
 };
 
 /**
@@ -43,7 +42,6 @@ router.get(
   authMiddleware.verifyToken,
   asyncHandelere(userController.getUserProfile),
 );
-
 
 /**
  * @swagger
@@ -70,6 +68,23 @@ router.get(
  *               profile_image:
  *                 type: string
  *                 format: binary
+ *               bio:
+ *                 type: string
+ *               skills:
+ *                 type: string
+ *                 example: '["React","Node.js","MongoDB"]'
+ *               experience:
+ *                 type: string,
+ *                 example: '[{"company":"ABC","designation":"Developer","startDate":"2025-01-01","currentlyWorking":true}]'
+ *               prefferedLanguage:
+ *                 type: string
+ *                 example: 'english'
+ *               socialLinks:
+ *                 type: string
+ *                 example: '{"github":"https://github.com/example","linkedin":"https://linkedin.com/in/example", "portfolio": "https://portfolio.com/in/example"}'
+ *               notificationPreferences:
+ *                 type: string
+ *                 example: '{"email":true,"inApp":true}'
  *     responses:
  *       200:
  *         description: Profile updated successfully

@@ -2,8 +2,11 @@ const {
   registerService,
   mailVerifyService,
   loginService,
-  logoutService,
   refreshTokenService,
+  logoutServiceFromOneServer,
+  logoutServiceFromAllServer,
+  getAllActiveSessionService,
+  getAllHistorySessionService,
 } = require("../services/auth.service");
 const httpStatusCode = require("../utils/httpStatusCode");
 
@@ -20,8 +23,15 @@ class AuthController {
 
   async mailVerify(req, res) {
     const { email, otp } = req.body;
-    const { user, refreshToken, accessToken, isOnboardingRequired, memberShips } =
-      await mailVerifyService({ email, otp });
+    const ipAddress = req.ip;
+    const userAgent = req.headers["user-agent"];
+    const {
+      user,
+      refreshToken,
+      accessToken,
+      isOnboardingRequired,
+      memberShips,
+    } = await mailVerifyService({ email, otp, userAgent, ipAddress });
     return res.status(httpStatusCode.OK).json({
       success: true,
       message: "Email verify successfully!",
@@ -30,19 +40,33 @@ class AuthController {
       isOnboardingRequired: isOnboardingRequired,
       memberShips: memberShips,
       data: {
+        _id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
         profile_image: user.profile_image,
-        isEmailVerifed: user.isEmailVerified,
+        phone: user.phone,
+        isEmailVerified: user.isEmailVerified,
+        skills: user.skills,
+        experience: user.experience,
+        prefferedLanguage: user.prefferedLanguage,
+        notificationPreferences: user.notificationPreferences,
+        socialLinks: user.socialLinks,
+        bio: user.bio,
       },
     });
   }
 
   async login(req, res) {
     const { email, password } = req.body;
-    const { user, accessToken, refreshToken, isOnboardingRequired, memberShips } =
-      await loginService({ email, password });
+    const ipAddress = req.ip;
+    const userAgent = req.headers["user-agent"];
+    const {
+      user,
+      accessToken,
+      refreshToken,
+      isOnboardingRequired,
+      memberShips,
+    } = await loginService({ email, password, ipAddress, userAgent });
     return res.status(httpStatusCode.OK).json({
       success: true,
       message: "Login Successfully!",
@@ -51,11 +75,18 @@ class AuthController {
       isOnboardingRequired: isOnboardingRequired,
       memberShips: memberShips,
       data: {
+        _id: user._id,
         name: user.name,
         email: user.email,
-        phone: user.phone,
         profile_image: user.profile_image,
-        isEmailVerifed: user.isEmailVerified,
+        phone: user.phone,
+        isEmailVerified: user.isEmailVerified,
+        skills: user.skills,
+        experience: user.experience,
+        prefferedLanguage: user.prefferedLanguage,
+        notificationPreferences: user.notificationPreferences,
+        socialLinks: user.socialLinks,
+        bio: user.bio,
       },
     });
   }
@@ -70,13 +101,46 @@ class AuthController {
     });
   }
 
-  async logout(req, res) {
+  async logoutFromOneServer(req, res) {
     const userId = req.user._id;
-    await logoutService(userId);
+    const sessionId = req.user.sessionId
+    await logoutServiceFromOneServer({userId, sessionId});
     return res.status(httpStatusCode.OK).json({
       success: true,
       message: "Logout successfully!",
     });
+  }
+
+  async logoutFromAllServer(req, res) {
+    const userId = req.user._id;
+    await logoutServiceFromAllServer(userId);
+    return res.status(httpStatusCode.OK).json({
+      success: true,
+      message: "Logout from all server successfully!",
+    });
+  }
+
+  async getActiveSession(req, res){
+    const userId = req.user._id
+    const currentSessionId = req.user.sessionId
+   const sessions =  await getAllActiveSessionService({currentSessionId, userId})
+    return res.status(httpStatusCode.OK).json({
+      success: true,
+      message: "All Active session fetch successfully!",
+      data: sessions
+    });
+
+  }
+
+   async getHistorySession(req, res){
+    const userId = req.user._id
+   const sessions =  await getAllHistorySessionService( userId)
+    return res.status(httpStatusCode.OK).json({
+      success: true,
+      message: "All history session fetch successfully!",
+      data: sessions
+    });
+
   }
 }
 
