@@ -26,5 +26,41 @@ router.get("/:organizationId/workspaces/:workspaceId/testers/dashboard",
 )
 
 
+router.get("/:organizationId/workspaces/:workspaceId/team-lead/dashboard", 
+    authMiddleware.verifyToken,
+    OrganizationMiddleware.verifyOrganizationMiddleware,
+    workspaceMiddleware.verifyWorkspaceMiddleware,
+    workspaceMiddleware.workspaceRoleCheck("team-lead"),
+    asyncHandelere(dashboardController.getTeamLeadDashboard)
+
+)
+
+
+router.get("/:organizationId/workspaces/:workspaceId/project-manager/dashboard", 
+    authMiddleware.verifyToken,
+    OrganizationMiddleware.verifyOrganizationMiddleware,
+    workspaceMiddleware.verifyWorkspaceMiddleware,
+    workspaceMiddleware.workspaceRoleCheck("project-manager"),
+    asyncHandelere(dashboardController.getProjectManagerDashboard)
+
+)
+
+
+
+router.get("/:organizationId/organization-owner/dashboard", 
+    authMiddleware.verifyToken,
+    OrganizationMiddleware.verifyOrganizationMiddleware,
+    OrganizationMiddleware.rolecheck("organization-owner"),
+    asyncHandelere(dashboardController.getOwnerDashboard)
+
+)
+
+router.get("/:organizationId/organization-admin/dashboard", 
+    authMiddleware.verifyToken,
+    OrganizationMiddleware.verifyOrganizationMiddleware,
+    OrganizationMiddleware.rolecheck("organization-admin"),
+    asyncHandelere(dashboardController.getAdminDashboard)
+
+)
 
 module.exports = router

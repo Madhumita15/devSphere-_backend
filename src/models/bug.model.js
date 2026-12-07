@@ -51,7 +51,7 @@ const bugSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["accpted", "rejected", "pending", "resolved"],
+      enum: ["accepted", "rejected", "pending", "resolved"],
       default: "pending",
     },
     reviewComment: {

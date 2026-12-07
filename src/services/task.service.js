@@ -2,6 +2,7 @@ const Task = require("../models/task.model");
 const ProjectMember = require("../models/projectMember.model");
 const httpStatusCode = require("../utils/httpStatusCode");
 const mongoose = require("mongoose");
+const Project = require('../models/project.model')
 const {
   getTaskByIdServiceCache,
   setTaskByIdServiceCache,
@@ -29,6 +30,25 @@ const createTaskService = async ({
   dueDate,
   title,
 }) => {
+  const project = await Project.findOne({
+    _id: projectId,
+    organizationId: organizationId,
+    workspaceId,
+    
+  })
+  if(["planning", "cancelled", "on-hold", "completed"].includes(project.status)){
+    const error = new Error("project status is not an active stage");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
+    throw error;
+
+  }
+
+  if(project.isArchived){
+    const error = new Error("prject is archived");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
+    throw error;
+
+  }
   const projectMember = await ProjectMember.findOne({
     projectId,
     organizationId,
@@ -54,6 +74,8 @@ const createTaskService = async ({
     error.statusCode = httpStatusCode.BAD_REQUEST;
     throw error;
   }
+
+  
 
   if (
     startDate &&
@@ -195,6 +217,24 @@ const updateTaskService = async ({
   title,
   developerId,
 }) => {
+  const project = await Project.findOne({
+    _id: projectId,
+    organizationId: organizationId,
+    workspaceId,
+    
+  })
+  if(["planning", "cancelled", "on-hold", "completed"].includes(project.status)){
+    const error = new Error("project status is not an active stage");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
+    throw error;
+
+  }
+   if(project.isArchived){
+    const error = new Error("prject is archived");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
+    throw error;
+
+  }
   const task = await Task.findOne({
     organizationId,
     workspaceId,
@@ -514,15 +554,24 @@ const updateTaskStatusService = async ({
     error.statusCode = httpStatusCode.FORBIDDEN;
     throw error;
   }
-  if (
-    !["planning", "active"].includes(projectStatus) ||
-    (projectStatus === "planning" && memberRole === "developer")
-  ) {
-    const error = new Error(
-      "Task status cannot be updated in the current project stage",
-    );
-    error.statusCode = httpStatusCode.FORBIDDEN;
+  const project = await Project.findOne({
+    _id: projectId,
+    organizationId: organizationId,
+    workspaceId,
+    
+  })
+  if(["planning", "cancelled", "on-hold", "completed"].includes(project.status)){
+    const error = new Error("project status is not an active stage");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
     throw error;
+
+  }
+
+  if(project.isArchived){
+    const error = new Error("prject is archived");
+    error.statusCode = httpStatusCode.BAD_REQUEST;
+    throw error;
+
   }
   const allowedStatuses = taskStatusPermissions[memberRole];
 
