@@ -41,10 +41,19 @@ app.use(RateLimiter)
 
 app.use(express.json())
 app.use(express.urlencoded({extended: true}))
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 
 app.use(router)
+app.get("/", (req, res)=>{
+ return res.status(200).json({
+  success: true,
+  message: "Backend is running"
+ })
+  
+
+})
 
 
 app.use(errorHandelere)
