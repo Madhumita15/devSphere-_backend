@@ -1,8 +1,11 @@
+# Log files
+*.log
+combined.log
+
+# Node modules
 node_modules/
+
+# Environment files
 .env
 .env.*
 !.env.example
-
-dist/
-build/
-.next/
