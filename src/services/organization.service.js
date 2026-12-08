@@ -2,7 +2,6 @@ const Organization = require("../models/organization.model");
 const {
   clearOrganizationCache,
   getOrganizationByIdCache,
-  setOrganizationCache,
   setOrganizationByIdCache,
   clearOrganizationByIdCache,
 } = require("./organizationCache.service");
@@ -269,10 +268,54 @@ const transferOrganizationOwnerService = async ({
   return updatedOrganization;
 };
 
+
+
+const getOrganizationsByUserIdService =async (userId)=>{
+  const organizations = await OrganizationMember.aggregate([
+    {
+      $match: {
+        userId: new mongoose.Types.ObjectId(userId)
+      }
+    },
+    {
+      $lookup: {
+        from: "organizations",
+        localField: "organizationId",
+        foreignField: "_id",
+        as: "organizations"
+
+      }
+    },
+    {
+      $unwind: {
+        path: "$organizations",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+            $project: {
+                _id: 0,
+                userId: "$userId",
+                organizationId: "$organizations._id",
+                name: "$organizations.name",
+                description: "$organizations.description",
+                logo: "$organizations.logo",
+                role: "$role",
+                memberStatus: "$status",
+            },
+        },
+  ])
+
+  return organizations
+
+
+}
+
 module.exports = {
   transferOrganizationOwnerService,
   createOrganizationService,
   getOrganizationsDetailsService,
   updateOrganizationService,
   changeOrganizationStatusService,
+  getOrganizationsByUserIdService
 };

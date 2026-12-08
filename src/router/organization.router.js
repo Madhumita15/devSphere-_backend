@@ -59,6 +59,14 @@ const uploadMiddleware = (req, res, next) => {
  *       500:
  *         description: Internal Server Error
  */
+
+router.get(
+  "/organizations",
+  authMiddleware.verifyToken,
+  asyncHandelere(organizationController.getOrganizationsByUserId),
+);
+
+
 router.post(
   "/organizations",
   authMiddleware.verifyToken,

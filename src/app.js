@@ -15,7 +15,7 @@ const swaggerDocument = swaggerJsDoc(swaggerOptions)
 const allowedOrigins = [
   process.env.HOST_FRONTEND_URL,
   process.env.LOCAL_FRONTEND_URL,
-  "http://localhost:3007"
+  "http://localhost:3000"
 ].filter(Boolean);
 app.use(
   cors({

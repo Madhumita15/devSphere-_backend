@@ -4,6 +4,7 @@ const {
   updateOrganizationService,
   changeOrganizationStatusService,
   transferOrganizationOwnerService,
+  getOrganizationsByUserIdService,
 } = require("../services/organization.service");
 const httpStatusCode = require("../utils/httpStatusCode");
 
@@ -91,6 +92,17 @@ class OrganizaTionController {
       message: "Organization owner transfer ownership successfully!",
       data: organization,
     });
+  }
+
+
+  async getOrganizationsByUserId(req, res){
+    const userId = req.user._id
+    const organizations = await getOrganizationsByUserIdService(userId)
+    return res.status(httpStatusCode.OK).json({
+      success: true,
+      message: "organizations get successfully!",
+      data: organizations
+    })
   }
 
 
