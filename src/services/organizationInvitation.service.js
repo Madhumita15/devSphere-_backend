@@ -232,7 +232,7 @@ if (role === "organization-admin") {
   const organizationInvitation = await newOrganizationInvitation.save();
 
   // 11. Create frontend invitation URL
-  const invitationUrl = `${process.env.LOCAL_FRONTEND_URL}/invitations/accept?token=${invitationToken}`;
+  const invitationUrl = `${process.env.HOST_FRONTEND_URL}/invitations/accept?token=${invitationToken}`;
 
   await sendEmail.sendOrganizationInvitation({
     name: user?.name,
@@ -433,7 +433,7 @@ const resendOrgainzationPendingInvitationService = async ({
   ]);
 
   // 11. Create frontend invitation URL
-  const invitationUrl = `${process.env.LOCAL_FRONTEND_URL}/invitations/accept?token=${newInvitationToken}`;
+  const invitationUrl = `${process.env.HOST_FRONTEND_URL}/invitations/accept?token=${newInvitationToken}`;
 
   await sendEmail.sendOrganizationInvitation({
     name: invitation?.name,
