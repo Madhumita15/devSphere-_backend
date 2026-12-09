@@ -196,7 +196,6 @@ class TaskController {
     const { developerId } = req.params;
     const userId = req.user._id
     const {data, source} = await getAllAssignedTaskToDeveloperService({organizationId, workspaceId, projectId, developerId, userId})
-    console.log("tasksdfsgdfg", data)
     return res.status(httpStatusCode.OK).json({
       success: true,
       message: "All developer tasks gets successfully!",

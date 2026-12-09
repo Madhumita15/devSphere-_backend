@@ -4,14 +4,11 @@ const httpStatusCode = require("../utils/httpStatusCode");
 const mongoose = require("mongoose");
 const Project = require('../models/project.model')
 const {
-  getTaskByIdServiceCache,
-  setTaskByIdServiceCache,
   getAllMyAssignedTaskServiceCache,
   setAllMyAssignedTaskServiceCache,
   getAllTaskByManagerCache,
   setAllTaskByManagerCache,
   clearAllMyAssignedTaskServiceCache,
-  clearTaskByIdServiceCache,
   clearAllTaskByManagerCache,
   setAllAssignedTaskToDeveloperServiceCache,
   clearAllAssignedTaskToDeveloperServiceCache,
@@ -110,7 +107,7 @@ const createTaskService = async ({
         organizationId,
         workspaceId,
         userId,
-        projectId,
+        projectId
       }),
       clearAllTaskByManagerCache({ organizationId, workspaceId }),
       clearAllAssignedTaskToDeveloperServiceCache({
@@ -135,26 +132,6 @@ const taskByIdService = async ({
   userId,
   membershipRole,
 }) => {
-  console.log(
-    "evryting",
-    projectId,
-    organizationId,
-    workspaceId,
-    taskId,
-    userId,
-  );
-
-  const taskByIdCache = await getTaskByIdServiceCache({
-    projectId,
-    organizationId,
-    workspaceId,
-    userId,
-    taskId,
-  });
-
-  if (taskByIdCache) {
-    return { data: taskByIdCache, source: "redis" };
-  }
   const task = await Task.aggregate([
     {
       $match: {
@@ -193,14 +170,6 @@ const taskByIdService = async ({
     throw error;
   }
 
-  await setTaskByIdServiceCache({
-    projectId,
-    organizationId,
-    workspaceId,
-    userId,
-    taskId,
-    data: task[0],
-  });
   return { data: task[0], source: "mongoDB" };
 };
 
@@ -297,13 +266,6 @@ const updateTaskService = async ({
         userId,
         projectId,
       }),
-      clearTaskByIdServiceCache({
-        organizationId,
-        workspaceId,
-        userId,
-        projectId,
-        taskId,
-      }),
       clearAllTaskByManagerCache({ organizationId, workspaceId }),
       clearAllAssignedTaskToDeveloperServiceCache({
         organizationId,
@@ -319,6 +281,8 @@ const updateTaskService = async ({
   return updatedTask;
 };
 
+
+//team lead all assigned task
 const getAllMyAssignedTaskService = async ({
   projectId,
   organizationId,
@@ -399,12 +363,14 @@ const getAllMyAssignedTaskService = async ({
   return { data: tasks, source: "mongoDB" };
 };
 
+
+//team lead a particular assigned task
 const getAllAssignedTaskToDeveloperService = async ({
   organizationId,
   workspaceId,
   projectId,
   developerId,
-  userId,
+  userId
 }) => {
   const taskCache = await getAllAssignedTaskToDeveloperServiceCache({
     organizationId,
@@ -413,7 +379,6 @@ const getAllAssignedTaskToDeveloperService = async ({
     developerId,
     userId,
   });
-  console.log("taskcahce", taskCache);
   if (taskCache) {
     return { data: taskCache, source: "redis" };
   }
@@ -465,6 +430,8 @@ const getAllAssignedTaskToDeveloperService = async ({
   return { data: tasks, source: "mongoDB" };
 };
 
+
+//get developer own task
 const getMyTaskService = async ({ organizationId, workspaceId, userId }) => {
   
   const tasks = await Task.aggregate([
@@ -590,15 +557,8 @@ const updateTaskStatusService = async ({
       clearAllMyAssignedTaskServiceCache({
         organizationId,
         workspaceId,
-        userId,
+        userId:task.assignedBy,
         projectId,
-      }),
-      clearTaskByIdServiceCache({
-        organizationId,
-        workspaceId,
-        userId,
-        projectId,
-        taskId,
       }),
       clearAllTaskByManagerCache({ organizationId, workspaceId }),
       clearAllAssignedTaskToDeveloperServiceCache({
@@ -606,7 +566,7 @@ const updateTaskStatusService = async ({
         workspaceId,
         projectId,
         developerId,
-        userId,
+        userId:task.assignedBy,
       }),
     ]);
   } catch (error) {
@@ -652,13 +612,6 @@ const archiveTaskService = async ({
         workspaceId,
         userId,
         projectId,
-      }),
-      clearTaskByIdServiceCache({
-        organizationId,
-        workspaceId,
-        userId,
-        projectId,
-        taskId,
       }),
       clearAllTaskByManagerCache({ organizationId, workspaceId }),
       clearAllAssignedTaskToDeveloperServiceCache({

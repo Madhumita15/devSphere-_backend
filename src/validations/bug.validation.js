@@ -32,7 +32,8 @@ class BugValidation {
           "string.empty": "Status is required",
           "any.only": "Status must be one of accepted, rejected, resolved, pending",
           "any.required": "Status is required",
-      })
+      }),
+        rejectionReason: Joi.string().trim().optional()
       
     })
 }

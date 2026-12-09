@@ -92,16 +92,22 @@ const updateBugStatusService = async ({
   taskId,
   bugId,
   status,
+  projectRole,
+  rejectionReason,
 }) => {
   const session = await mongoose.startSession();
+  console.log("rejectionReason from service", status)
+  console.log("rejectionReason from service", rejectionReason)
+
   try {
-    await session.startTransaction();
+    session.startTransaction();
+
     const bug = await Bug.findOne({
       organizationId,
       workspaceId,
       taskId,
-      _id: bugId,
       projectId,
+      _id: bugId,
     }).session(session);
 
     if (!bug) {
@@ -113,12 +119,59 @@ const updateBugStatusService = async ({
     const task = await Task.findOne({
       organizationId,
       workspaceId,
+      projectId,
       _id: taskId,
     }).session(session);
 
     if (!task) {
       const error = new Error("Task not found");
       error.statusCode = httpStatusCode.NOT_FOUND;
+      throw error;
+    }
+
+    if (bug.status === status) {
+      const error = new Error("Bug status already updated");
+      error.statusCode = httpStatusCode.BAD_REQUEST;
+      throw error;
+    }
+
+    if (projectRole === "team-lead") {
+      if (bug.status !== "pending") {
+        const error = new Error(
+          "Only pending bugs can be reviewed by team lead",
+        );
+        error.statusCode = httpStatusCode.BAD_REQUEST;
+        throw error;
+      }
+
+      if (!["accepted", "rejected"].includes(status)) {
+        const error = new Error("Team lead can only accept or reject bugs");
+        error.statusCode = httpStatusCode.FORBIDDEN;
+        throw error;
+      }
+    } else if (projectRole === "tester") {
+      if (bug.status !== "accepted") {
+        const error = new Error("Only accepted bugs can be resolved");
+        error.statusCode = httpStatusCode.BAD_REQUEST;
+        throw error;
+      }
+
+      if (status !== "resolved") {
+        const error = new Error("Tester can only resolve accepted bugs");
+        error.statusCode = httpStatusCode.FORBIDDEN;
+        throw error;
+      }
+
+      if (task.status !== "testing") {
+        const error = new Error(
+          "Task must be in testing status to resolve a bug",
+        );
+        error.statusCode = httpStatusCode.BAD_REQUEST;
+        throw error;
+      }
+    } else {
+      const error = new Error("You are not authorized to update bug status");
+      error.statusCode = httpStatusCode.FORBIDDEN;
       throw error;
     }
 
@@ -140,21 +193,38 @@ const updateBugStatusService = async ({
         error.statusCode = httpStatusCode.BAD_REQUEST;
         throw error;
       }
-    }
 
-    if (status && status === "accepted") {
       task.status = "changes-requested";
       await task.save({ session });
     }
 
+    if (status === "rejected" && !rejectionReason?.trim()) {
+      const error = new Error("Rejection reason is required");
+      error.statusCode = httpStatusCode.BAD_REQUEST;
+      throw error;
+    }
+
     bug.status = status;
-    bug.reviewedBy = userId;
-    bug.reviewedAt = new Date();
+
+    if (status === "rejected") {
+      bug.rejectionReason = rejectionReason.trim();
+    }
+
+    if (projectRole === "team-lead") {
+      bug.reviewedBy = userId;
+      bug.reviewedAt = new Date();
+    }
+
     const updatedBug = await bug.save({ session });
+
     await session.commitTransaction();
+
     return updatedBug;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+
     throw error;
   } finally {
     await session.endSession();

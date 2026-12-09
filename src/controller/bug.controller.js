@@ -35,31 +35,17 @@ class BugController{
 
     }
 
-
-     async updateBugStatus(req, res){
-        const organizationId = req.organization._id
-        const workspaceId = req.workspace._id
-        const userId = req.user._id
-        const projectId = req.project._id
-        const {taskId, bugId} = req.params
-        const {status} = req.body
-        const bug = await updateBugStatusService({organizationId, workspaceId, projectId, bugId, taskId, userId, status})
-        return res.status(httpStatusCode.OK).json({
-            success: true,
-            message: "Bug updated status successfully!",
-            data: bug
-        })
-
-    }
-
       async updateBugStatus(req, res){
         const organizationId = req.organization._id
         const workspaceId = req.workspace._id
         const userId = req.user._id
         const projectId = req.project._id
+        const projectRole = req.projectMember.role
         const {taskId, bugId} = req.params
-        const {status} = req.body
-        const bug = await updateBugStatusService({organizationId, workspaceId, projectId, bugId, taskId, userId, status})
+        console.log("req.ob", req.body)
+        const {status, rejectionReason} = req.body
+        console.log("rejectionReason", rejectionReason)
+        const bug = await updateBugStatusService({organizationId, projectRole, rejectionReason,  workspaceId, projectId, bugId, taskId, userId, status})
         return res.status(httpStatusCode.OK).json({
             success: true,
             message: "Bug updated status successfully!",

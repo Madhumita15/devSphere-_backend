@@ -11,7 +11,7 @@ const logger = require("./src/utils/looger")
 const startServer = async()=>{
     const PORT = process.env.PORT
     await dbCon()
-    await redis.ping()
+    // await redis.ping()
     app.listen(PORT, ()=>{
         logger.info(`app is listening http://localhost:${PORT}`)
     })

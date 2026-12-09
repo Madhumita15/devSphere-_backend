@@ -59,3 +59,37 @@ redis.on("close", () => {
 });
 
 module.exports = redis;
+
+
+
+// const Redis = require("ioredis");
+
+// const redis = new Redis(process.env.REDIS_URL, {
+//   maxRetriesPerRequest: 3,
+//   retryStrategy(times) {
+//     if (times > 5) {
+//       return null;
+//     }
+
+//     return Math.min(times * 1000, 5000);
+//   },
+//   connectTimeout: 10000,
+// });
+
+// redis.on("connect", () => {
+//   console.log("Redis connected successfully");
+// });
+
+// redis.on("ready", () => {
+//   console.log("Redis is ready");
+// });
+
+// redis.on("error", (error) => {
+//   console.error("Redis connection error:", error.message);
+// });
+
+// redis.on("close", () => {
+//   console.log("Redis connection closed");
+// });
+
+// module.exports= redis;

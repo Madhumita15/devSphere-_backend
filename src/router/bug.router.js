@@ -58,7 +58,7 @@ router.patch("/:organizationId/workspaces/:workspaceId/projects/:projectId/tasks
     organizationMiddleware.verifyOrganizationMiddleware,
     WorkspaceMiddleware.verifyWorkspaceMiddleware,
     projectMiddleware.verifyProjectMiddleware,
-    projectMiddleware.projectRolecheck("team-lead"),
+    projectMiddleware.projectRolecheck("team-lead", "tester"),
     validation(bugValidation.updateStatus),
     asyncHandelere(bugController.updateBugStatus)
 )

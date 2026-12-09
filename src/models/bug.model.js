@@ -62,6 +62,10 @@ const bugSchema = new Schema(
       type: Date,
       default: null,
     },
+    rejectionReason: {
+      type: String,
+      default: ""
+    }
   },
   {
     timestamps: true,
