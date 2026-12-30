@@ -45,6 +45,13 @@ router.get(
 );
 
 router.get(
+  "/:organizationId/all-members",
+  authMiddleware.verifyToken,
+  organizationMiddleware.verifyOrganizationMiddleware,
+  asyncHandelere(organizationMemberController.organizationAllMembers),
+);
+
+router.get(
   "/:organizationId/:memberId",
   authMiddleware.verifyToken,
   organizationMiddleware.verifyOrganizationMiddleware,

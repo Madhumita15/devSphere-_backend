@@ -1,7 +1,7 @@
 const httpStatusCode = require("../utils/httpStatusCode");
 const OrganizationMember = require("../models/organizationMember.model");
 const mongoose = require("mongoose");
-const OrganizationInvitation = require('../models/organizationInvitation.model')
+const OrganizationInvitation = require("../models/organizationInvitation.model");
 const {
   getOrganizationMemberByIdCache,
   setOrganizationMemberByIdCache,
@@ -122,10 +122,12 @@ const getOrganizationAllMembersService = async ({
   userId,
   userRole,
   organizationId,
+  limit,
+  skip,
 }) => {
   let organizationMembers = await getOrganizationMemberCache(organizationId);
   let source = "redis";
-  console.log("get", organizationMembers);
+
   if (!organizationMembers) {
     organizationMembers = await OrganizationMember.aggregate([
       {
@@ -154,20 +156,28 @@ const getOrganizationAllMembersService = async ({
     organizationMember: organizationMembers,
     organizationId: organizationId,
   });
-  console.log("set");
-
   let filteredOrganizationMembers;
   filteredOrganizationMembers = organizationMembers.filter(
     (member) => member.userId.toString() !== userId.toString(),
   );
-  console.log("filtered", filteredOrganizationMembers);
   if (userRole === "organization-admin") {
     filteredOrganizationMembers = filteredOrganizationMembers.filter(
       (member) => member.role !== "organization-owner",
     );
   }
 
-  return { data: filteredOrganizationMembers, source: source };
+  const totalMember = filteredOrganizationMembers.length;
+  const paginazationData = filteredOrganizationMembers.slice(
+    skip,
+    skip + limit,
+  );
+
+  return {
+    data: paginazationData,
+    totalMember: totalMember,
+    totalPages: Math.ceil(totalMember / limit),
+    source: source,
+  };
 };
 
 const getOrganizationMemberByIdService = async ({
@@ -178,6 +188,7 @@ const getOrganizationMemberByIdService = async ({
     organizationId,
     memberId,
   });
+
   if (getMemberCache) {
     return { data: getMemberCache, source: "redis" };
   }
@@ -203,6 +214,7 @@ const getOrganizationMemberByIdService = async ({
       },
     },
   ]);
+
   await setOrganizationMemberCache({
     organizationMember: organizationMember[0],
     organizationId: organizationId,
@@ -344,10 +356,18 @@ const changeOrganizationMemberStatusService = async ({
   return updatedOrganizationMember;
 };
 
+const organizationAllMembersService = async (organizationId) => {
+  const members = await OrganizationMember.find({
+    organizationId: organizationId,
+    status: "active",
+  }).populate("userId", "name profile_image _id email").populate("organizationId", "name _id")
+  return members;
+};
 module.exports = {
   getOrganizationMemberService,
   getOrganizationAllMembersService,
   getOrganizationMemberByIdService,
   changeOrganizationMemberRoleService,
   changeOrganizationMemberStatusService,
+  organizationAllMembersService,
 };

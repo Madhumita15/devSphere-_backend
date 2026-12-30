@@ -8,7 +8,6 @@ class AuthMiddleware {
   static async verifyToken(req, res, next) {
     try {
       const accessToken = req.headers.authorization;
-      console.log("two", accessToken)
       if (!accessToken || !accessToken.startsWith("Bearer ")) {
         return res.status(httpStatusCode.UNAUTHORIZED).json({
           success: false,

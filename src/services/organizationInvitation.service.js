@@ -56,11 +56,7 @@ const getPendingInvitationService = async (email) => {
     },
   ]);
 
-  if (findPendingInvitation.length === 0) {
-    const error = new Error("No pending invitation from any organization");
-    error.statusCode = httpStatusCode.NOT_FOUND;
-    throw error;
-  }
+ 
   await setInvitationPendingCache({
     email: email,
     data: findPendingInvitation,

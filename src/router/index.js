@@ -12,6 +12,7 @@ const organizationProjectMemberRouter = require('../router/projectMember.router'
 const organizationTaskRouter = require('../router/task.router')
 const dashboardRouter = require('../router/dashboard.router')
 const bugRouter = require('../router/bug.router')
+const chatRouter = require('../router/chat.router')
 
 
 router.use("/api/v1/auth", authRouter)
@@ -26,5 +27,6 @@ router.use("/api/v1/organizations", organizationProjectMemberRouter)
 router.use("/api/v1/organizations", organizationTaskRouter)
 router.use("/api/v1/organizations", dashboardRouter)
 router.use("/api/v1/organizations", bugRouter)
+router.use("/api/v1", chatRouter)
 
 module.exports = router

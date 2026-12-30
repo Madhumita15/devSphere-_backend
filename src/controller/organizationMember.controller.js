@@ -4,6 +4,7 @@ const {
   getOrganizationMemberByIdService,
   changeOrganizationMemberRoleService,
   changeOrganizationMemberStatusService,
+  organizationAllMembersService,
 } = require("../services/organizationMember.service");
 const httpStatusCode = require("../utils/httpStatusCode");
 
@@ -28,17 +29,28 @@ class OrganizationMemberController {
   async getOrganizationAllMembers(req, res) {
     const { organizationId } = req.params;
     const userId = req.user._id;
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 5
+    const skip = (page - 1) * limit
+    // const {name, status} = req.query
     const userRole = req.membership.role;
-    const { data, source } = await getOrganizationAllMembersService({
+    const { data, source, totalMember, totalPages,  } = await getOrganizationAllMembersService({
       userRole,
       userId,
       organizationId,
+      limit,
+      skip,
+      // name,
+      // status
     });
     return res.status(httpStatusCode.OK).json({
       success: true,
-      message: "Organization member gets successfully!",
+      message: "Organization members get successfully!",
       data: data,
       source: source,
+      totalMember: totalMember,
+      totalPages: totalPages,
+      currentPage: page
     });
   }
 
@@ -99,6 +111,21 @@ class OrganizationMemberController {
       data: updatedOrganizationMember,
     });
   }
+
+
+  async organizationAllMembers(req, res){
+    const {organizationId} = req.params
+    const members = await organizationAllMembersService(organizationId)
+    return res.status(httpStatusCode.OK).json({
+      success: true,
+      message: "Organization members get successfully!",
+      data: members
+    })
+  }
 }
+
+
+
+
 
 module.exports = new OrganizationMemberController();
